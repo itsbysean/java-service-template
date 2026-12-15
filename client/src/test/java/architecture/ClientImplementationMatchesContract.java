@@ -25,50 +25,70 @@ final class ClientImplementationMatchesContract extends ArchCondition<JavaClass>
         final String implementationName = implementation.getName();
         final String simpleName = implementation.getSimpleName();
         if (!simpleName.endsWith(SERVICE_NAME_SUFFIX)) {
-            events.add(SimpleConditionEvent.violated(
-                    implementation,
-                    implementationName + " does not have a valid ServiceClient suffix, so its core contract cannot be derived"));
+            events.add(
+                    SimpleConditionEvent.violated(
+                            implementation,
+                            implementationName
+                                    + " does not have a valid ServiceClient suffix, so its core contract cannot be derived"));
             return;
         }
 
         final String packageName = implementation.getPackageName();
         final String marker = ".service" + IMPLEMENTATION_PACKAGE_SUFFIX;
         final int markerIndex = packageName.lastIndexOf(marker);
-        if (markerIndex < 0 || !(packageName.endsWith(marker) || packageName.startsWith(marker + ".", markerIndex))) {
-            events.add(SimpleConditionEvent.violated(
-                    implementation,
-                    implementationName + " is not in a direct service.client package, so its core contract cannot be derived"));
+        if (markerIndex < 0
+                || !(packageName.endsWith(marker)
+                        || packageName.startsWith(marker + ".", markerIndex))) {
+            events.add(
+                    SimpleConditionEvent.violated(
+                            implementation,
+                            implementationName
+                                    + " is not in a direct service.client package, so its core contract cannot be derived"));
             return;
         }
 
-        final String contractPackage = packageName.substring(0, markerIndex) + ".service"
-                + packageName.substring(markerIndex + marker.length());
-        final String contractSimpleName = simpleName.substring(
-                0,
-                simpleName.length() - IMPLEMENTATION_NAME_SUFFIX.length());
+        final String contractPackage =
+                packageName.substring(0, markerIndex)
+                        + ".service"
+                        + packageName.substring(markerIndex + marker.length());
+        final String contractSimpleName =
+                simpleName.substring(0, simpleName.length() - IMPLEMENTATION_NAME_SUFFIX.length());
         final String contractName = contractPackage + "." + contractSimpleName;
 
         if (!contractClasses.contain(contractName)) {
-            events.add(SimpleConditionEvent.violated(
-                    implementation,
-                    implementationName + " has no core service contract named " + contractName));
+            events.add(
+                    SimpleConditionEvent.violated(
+                            implementation,
+                            implementationName
+                                    + " has no core service contract named "
+                                    + contractName));
             return;
         }
 
         final JavaClass contract = contractClasses.get(contractName);
-        if (!contract.isInterface() || !contract.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.PUBLIC)) {
-            events.add(SimpleConditionEvent.violated(
-                    implementation,
-                    implementationName + " derives " + contractName + ", but that core contract is not a public interface"));
+        if (!contract.isInterface()
+                || !contract.getModifiers()
+                        .contains(com.tngtech.archunit.core.domain.JavaModifier.PUBLIC)) {
+            events.add(
+                    SimpleConditionEvent.violated(
+                            implementation,
+                            implementationName
+                                    + " derives "
+                                    + contractName
+                                    + ", but that core contract is not a public interface"));
             return;
         }
 
-        final boolean assignableToContract = implementation.getAllClassesSelfIsAssignableTo().stream()
-                .anyMatch(assignableType -> assignableType.getName().equals(contractName));
+        final boolean assignableToContract =
+                implementation.getAllClassesSelfIsAssignableTo().stream()
+                        .anyMatch(assignableType -> assignableType.getName().equals(contractName));
         if (!assignableToContract) {
-            events.add(SimpleConditionEvent.violated(
-                    implementation,
-                    implementationName + " is not assignable to its core service contract " + contractName));
+            events.add(
+                    SimpleConditionEvent.violated(
+                            implementation,
+                            implementationName
+                                    + " is not assignable to its core service contract "
+                                    + contractName));
         }
     }
 }

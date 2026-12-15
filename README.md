@@ -57,7 +57,7 @@ producer
 └── config
 ```
 
-Empty package directories are preserved with `.gitkeep` files until application code is added.
+Each initial package has a `package-info.java` with JSpecify `@NullMarked`. Add the annotation to new packages as well. Use `@Nullable` for values that may be null.
 
 ## Naming Conventions
 
@@ -79,7 +79,9 @@ The project requires Java 25 and uses the Gradle Wrapper:
 ./gradlew clean build
 ```
 
-Production source sets have no external dependencies. Test configurations use ArchUnit and JUnit 5 only for the architecture checks.
+Run `./gradlew spotlessApply` to format Java sources. The build checks formatting with Spotless and runs Checkstyle on main and test sources. Error Prone runs NullAway in JSpecify mode on production code under `dev.nexcraft`. Update `NullAway:AnnotatedPackages` if you change that prefix. JSpecify is a compile-only API dependency.
+
+The root `checkModuleDependencies` task checks direct production project dependencies on compile and runtime classpaths.
 
 ## Architecture Conventions
 
@@ -98,13 +100,15 @@ The tests enforce these conventions, including role subpackages:
 - Classes in `repository` packages must not depend on `endpoint` or `service.impl` packages.
 - Classes in `mapper` packages must not depend on `endpoint` packages.
 
-The dependency rules are intentionally prohibitions. Endpoint-to-service-contract and service-implementation-to-repository/mapper dependencies remain allowed. The declared Gradle graph connects `service`, `client`, and `producer` to `core`; preventing future edits to that graph requires a separate build-configuration policy check.
+The dependency rules are intentionally prohibitions. Endpoint-to-service-contract and service-implementation-to-repository/mapper dependencies remain allowed. The declared Gradle graph connects `service`, `client`, and `producer` to `core`.
 
-All production modules prohibit direct standard output/error access, Java 25 `java.lang.IO` access, and `Throwable.printStackTrace` calls. Core contracts are expected to remain logging-free at the API/design level. Logger field modifiers and logging facade restrictions require a selected logging API and are deferred.
+All production modules prohibit direct standard output/error access, Java 25 `java.lang.IO` access, and `Throwable.printStackTrace` calls. Core rejects dependencies on the logging and framework APIs listed in `BoundaryRules.infrastructure`. Logger field modifiers and logging facade restrictions require a selected logging API and are deferred.
 
 Implementation checks include subpackages. For example, `service.impl.user.UserServiceImpl` maps to `service.user.UserService`; clients follow the same relative-package mapping. Abstract base types without the role suffix are exempt from implementation naming and contract checks. Types named with `ServiceImpl`, `ServiceClient`, `Entity`, or `Producer` must reside in their corresponding role packages.
 
 Core models and exceptions must not depend on service contracts. Entities must not depend on endpoints, service implementations, repository behavior, or mappers. Mappers must not depend on endpoints, service implementations, or repository behavior, but may use entities and contract models.
+
+Service implementations cannot depend on endpoints. Filters cannot depend on repositories. Repositories cannot depend on mappers. Entities cannot depend on contract models. Each role suffix is restricted to its owning module and package. Output checks include method references.
 
 Shared production guardrails validate the configured main output paths and compare imported types with compiled class files. Empty modules remain valid; modules containing Java type sources must produce class files. Rule tests compile isolated fixtures in temporary directories and check violation reasons. These fixtures are never added to production output.
 

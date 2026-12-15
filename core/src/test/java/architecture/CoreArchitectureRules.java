@@ -1,16 +1,17 @@
 package architecture;
 
-import com.tngtech.archunit.lang.ArchRule;
-
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+
+import com.tngtech.archunit.lang.ArchRule;
 
 /** Defines the architecture rules for the public service-contract module. */
 final class CoreArchitectureRules {
 
-    private CoreArchitectureRules() {
-    }
+    private CoreArchitectureRules() {}
 
-    /** Requires direct core service contracts to be public interfaces named with the Service suffix. */
+    /**
+     * Requires direct core service contracts to be public interfaces named with the Service suffix.
+     */
     static ArchRule serviceContractsMustBePublicInterfacesNamedService() {
         return classes()
                 .that()

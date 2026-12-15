@@ -1,28 +1,32 @@
 package architecture;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import architecture.fixture.service.match.direct.service.DirectService;
 import architecture.fixture.service.match.indirect.service.InheritedService;
 import architecture.fixture.service.match.interfaceRole.service.InterfaceRoleService;
-import architecture.fixture.service.match.nonAssignable.service.NonAssignableService;
-import architecture.fixture.service.match.nonInterface.service.NonInterfaceService;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** Proves server architecture rules with isolated test-only fixtures. */
 final class ServiceArchitectureRulesTest {
 
     @Test
     void directServiceImplementationMatchesItsContract() {
-        assertValidImplementation("architecture.fixture.service.match.direct.service", "architecture.fixture.service.match.direct.service.impl", DirectService.class);
+        assertValidImplementation(
+                "architecture.fixture.service.match.direct.service",
+                "architecture.fixture.service.match.direct.service.impl",
+                DirectService.class);
     }
 
     @Test
     void indirectServiceImplementationMatchesItsContract() {
-        assertValidImplementation("architecture.fixture.service.match.indirect.service", "architecture.fixture.service.match.indirect.service.impl", InheritedService.class);
+        assertValidImplementation(
+                "architecture.fixture.service.match.indirect.service",
+                "architecture.fixture.service.match.indirect.service.impl",
+                InheritedService.class);
     }
 
     @Test
@@ -51,9 +55,10 @@ final class ServiceArchitectureRulesTest {
 
     @Test
     void serviceImplementationInterfaceFailsClassRule() {
-        final JavaClasses classes = fixtures(
-                "architecture.fixture.service.match.interfaceRole.service",
-                "architecture.fixture.service.match.interfaceRole.service.impl");
+        final JavaClasses classes =
+                fixtures(
+                        "architecture.fixture.service.match.interfaceRole.service",
+                        "architecture.fixture.service.match.interfaceRole.service.impl");
         assertViolates(ServiceArchitectureRules.serviceImplementationsMustBeClasses(), classes);
         assertPasses(
                 ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(
@@ -63,8 +68,10 @@ final class ServiceArchitectureRulesTest {
 
     @Test
     void malformedServiceImplementationSuffixFailsWithoutThrowing() {
-        final JavaClasses classes = fixtures("architecture.fixture.service.match.badSuffix.service.impl");
-        assertViolates(ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix(), classes);
+        final JavaClasses classes =
+                fixtures("architecture.fixture.service.match.badSuffix.service.impl");
+        assertViolates(
+                ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix(), classes);
         assertViolates(
                 ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(
                         fixtures("architecture.fixture.service.match.badSuffix.service")),
@@ -87,62 +94,110 @@ final class ServiceArchitectureRulesTest {
 
     @Test
     void endpointImplementationDependencyIsForbidden() {
-        assertDependencyRule("endpointsMustNotDependOnServiceImplementations", "architecture.fixture.service.dependencies.endpointImplementation.forbidden.endpoint", "architecture.fixture.service.dependencies.endpointImplementation.forbidden.service.impl", false);
+        assertDependencyRule(
+                "endpointsMustNotDependOnServiceImplementations",
+                "architecture.fixture.service.dependencies.endpointImplementation.forbidden.endpoint",
+                "architecture.fixture.service.dependencies.endpointImplementation.forbidden.service.impl",
+                false);
     }
 
     @Test
     void endpointRepositoryDependencyIsForbidden() {
-        assertDependencyRule("endpointsMustNotDependOnRepositories", "architecture.fixture.service.dependencies.endpointRepository.forbidden.endpoint", "architecture.fixture.service.dependencies.endpointRepository.forbidden.repository", false);
+        assertDependencyRule(
+                "endpointsMustNotDependOnRepositories",
+                "architecture.fixture.service.dependencies.endpointRepository.forbidden.endpoint",
+                "architecture.fixture.service.dependencies.endpointRepository.forbidden.repository",
+                false);
     }
 
     @Test
     void endpointMapperDependencyIsForbidden() {
-        assertDependencyRule("endpointsMustNotDependOnMappers", "architecture.fixture.service.dependencies.endpointMapper.forbidden.endpoint", "architecture.fixture.service.dependencies.endpointMapper.forbidden.mapper", false);
+        assertDependencyRule(
+                "endpointsMustNotDependOnMappers",
+                "architecture.fixture.service.dependencies.endpointMapper.forbidden.endpoint",
+                "architecture.fixture.service.dependencies.endpointMapper.forbidden.mapper",
+                false);
     }
 
     @Test
     void repositoryEndpointDependencyIsForbidden() {
-        assertDependencyRule("repositoriesMustNotDependOnEndpoints", "architecture.fixture.service.dependencies.repositoryEndpoint.forbidden.repository", "architecture.fixture.service.dependencies.repositoryEndpoint.forbidden.endpoint", false);
+        assertDependencyRule(
+                "repositoriesMustNotDependOnEndpoints",
+                "architecture.fixture.service.dependencies.repositoryEndpoint.forbidden.repository",
+                "architecture.fixture.service.dependencies.repositoryEndpoint.forbidden.endpoint",
+                false);
     }
 
     @Test
     void repositoryImplementationDependencyIsForbidden() {
-        assertDependencyRule("repositoriesMustNotDependOnServiceImplementations", "architecture.fixture.service.dependencies.repositoryImplementation.forbidden.repository", "architecture.fixture.service.dependencies.repositoryImplementation.forbidden.service.impl", false);
+        assertDependencyRule(
+                "repositoriesMustNotDependOnServiceImplementations",
+                "architecture.fixture.service.dependencies.repositoryImplementation.forbidden.repository",
+                "architecture.fixture.service.dependencies.repositoryImplementation.forbidden.service.impl",
+                false);
     }
 
     @Test
     void mapperEndpointDependencyIsForbidden() {
-        assertDependencyRule("mappersMustNotDependOnEndpoints", "architecture.fixture.service.dependencies.mapperEndpoint.forbidden.mapper", "architecture.fixture.service.dependencies.mapperEndpoint.forbidden.endpoint", false);
+        assertDependencyRule(
+                "mappersMustNotDependOnEndpoints",
+                "architecture.fixture.service.dependencies.mapperEndpoint.forbidden.mapper",
+                "architecture.fixture.service.dependencies.mapperEndpoint.forbidden.endpoint",
+                false);
     }
 
     @Test
     void endpointWithoutImplementationDependencyPasses() {
-        assertDependencyRule("endpointsMustNotDependOnServiceImplementations", "architecture.fixture.service.dependencies.endpointImplementation.allowed.endpoint", null, true);
+        assertDependencyRule(
+                "endpointsMustNotDependOnServiceImplementations",
+                "architecture.fixture.service.dependencies.endpointImplementation.allowed.endpoint",
+                null,
+                true);
     }
 
     @Test
     void endpointWithoutRepositoryDependencyPasses() {
-        assertDependencyRule("endpointsMustNotDependOnRepositories", "architecture.fixture.service.dependencies.endpointRepository.allowed.endpoint", null, true);
+        assertDependencyRule(
+                "endpointsMustNotDependOnRepositories",
+                "architecture.fixture.service.dependencies.endpointRepository.allowed.endpoint",
+                null,
+                true);
     }
 
     @Test
     void endpointWithoutMapperDependencyPasses() {
-        assertDependencyRule("endpointsMustNotDependOnMappers", "architecture.fixture.service.dependencies.endpointMapper.allowed.endpoint", null, true);
+        assertDependencyRule(
+                "endpointsMustNotDependOnMappers",
+                "architecture.fixture.service.dependencies.endpointMapper.allowed.endpoint",
+                null,
+                true);
     }
 
     @Test
     void repositoryWithoutEndpointDependencyPasses() {
-        assertDependencyRule("repositoriesMustNotDependOnEndpoints", "architecture.fixture.service.dependencies.repositoryEndpoint.allowed.repository", null, true);
+        assertDependencyRule(
+                "repositoriesMustNotDependOnEndpoints",
+                "architecture.fixture.service.dependencies.repositoryEndpoint.allowed.repository",
+                null,
+                true);
     }
 
     @Test
     void repositoryWithoutImplementationDependencyPasses() {
-        assertDependencyRule("repositoriesMustNotDependOnServiceImplementations", "architecture.fixture.service.dependencies.repositoryImplementation.allowed.repository", null, true);
+        assertDependencyRule(
+                "repositoriesMustNotDependOnServiceImplementations",
+                "architecture.fixture.service.dependencies.repositoryImplementation.allowed.repository",
+                null,
+                true);
     }
 
     @Test
     void mapperWithoutEndpointDependencyPasses() {
-        assertDependencyRule("mappersMustNotDependOnEndpoints", "architecture.fixture.service.dependencies.mapperEndpoint.allowed.mapper", null, true);
+        assertDependencyRule(
+                "mappersMustNotDependOnEndpoints",
+                "architecture.fixture.service.dependencies.mapperEndpoint.allowed.mapper",
+                null,
+                true);
     }
 
     private static void assertValidImplementation(
@@ -150,10 +205,12 @@ final class ServiceArchitectureRulesTest {
             final String implementationPackage,
             final Class<?> contractClass) {
         final JavaClasses classes = fixtures(contractPackage, implementationPackage);
-        assertPasses(ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix(), classes);
+        assertPasses(
+                ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix(), classes);
         assertPasses(ServiceArchitectureRules.serviceImplementationsMustBeClasses(), classes);
         assertPasses(
-                ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(contractClasses(contractClass)),
+                ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(
+                        contractClasses(contractClass)),
                 classes);
     }
 
@@ -162,7 +219,8 @@ final class ServiceArchitectureRulesTest {
             final String contractClassesPackage,
             final String implementationPackage) {
         final JavaClasses classes = fixtures(contractPackage, implementationPackage);
-        assertPasses(ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix(), classes);
+        assertPasses(
+                ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix(), classes);
         assertPasses(ServiceArchitectureRules.serviceImplementationsMustBeClasses(), classes);
         assertViolates(
                 ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(
@@ -176,19 +234,30 @@ final class ServiceArchitectureRulesTest {
             final String targetPackage,
             final boolean expectedToPass) {
         final String allowedPackage = sourcePackage.replace("forbidden", "allowed");
-        final JavaClasses classes = targetPackage == null
-                ? fixtures(sourcePackage)
-                : fixtures(sourcePackage, targetPackage);
+        final JavaClasses classes =
+                targetPackage == null
+                        ? fixtures(sourcePackage)
+                        : fixtures(sourcePackage, targetPackage);
         final JavaClasses allowedClasses = fixtures(allowedPackage);
-        final ArchRule rule = switch (ruleName) {
-            case "endpointsMustNotDependOnServiceImplementations" -> ServiceArchitectureRules.endpointsMustNotDependOnServiceImplementations();
-            case "endpointsMustNotDependOnRepositories" -> ServiceArchitectureRules.endpointsMustNotDependOnRepositories();
-            case "endpointsMustNotDependOnMappers" -> ServiceArchitectureRules.endpointsMustNotDependOnMappers();
-            case "repositoriesMustNotDependOnEndpoints" -> ServiceArchitectureRules.repositoriesMustNotDependOnEndpoints();
-            case "repositoriesMustNotDependOnServiceImplementations" -> ServiceArchitectureRules.repositoriesMustNotDependOnServiceImplementations();
-            case "mappersMustNotDependOnEndpoints" -> ServiceArchitectureRules.mappersMustNotDependOnEndpoints();
-            default -> throw new IllegalArgumentException("Unknown service rule: " + ruleName);
-        };
+        final ArchRule rule =
+                switch (ruleName) {
+                    case "endpointsMustNotDependOnServiceImplementations" ->
+                            ServiceArchitectureRules
+                                    .endpointsMustNotDependOnServiceImplementations();
+                    case "endpointsMustNotDependOnRepositories" ->
+                            ServiceArchitectureRules.endpointsMustNotDependOnRepositories();
+                    case "endpointsMustNotDependOnMappers" ->
+                            ServiceArchitectureRules.endpointsMustNotDependOnMappers();
+                    case "repositoriesMustNotDependOnEndpoints" ->
+                            ServiceArchitectureRules.repositoriesMustNotDependOnEndpoints();
+                    case "repositoriesMustNotDependOnServiceImplementations" ->
+                            ServiceArchitectureRules
+                                    .repositoriesMustNotDependOnServiceImplementations();
+                    case "mappersMustNotDependOnEndpoints" ->
+                            ServiceArchitectureRules.mappersMustNotDependOnEndpoints();
+                    default ->
+                            throw new IllegalArgumentException("Unknown service rule: " + ruleName);
+                };
         if (expectedToPass) {
             assertPasses(rule, allowedClasses);
         } else {

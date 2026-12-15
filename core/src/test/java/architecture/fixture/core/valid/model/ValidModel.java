@@ -4,14 +4,11 @@ package architecture.fixture.core.valid.model;
 final class ValidModel {
 
     /** Represents the create operation view. */
-    static final class Create {
-    }
+    static final class Create {}
 
     /** Represents the update operation view. */
-    static final class Update {
-    }
+    static final class Update {}
 
     /** Represents the details operation view. */
-    static final class Details {
-    }
+    static final class Details {}
 }

@@ -11,7 +11,8 @@ final class CoreArchitectureTest {
     /** Requires direct core service contracts to be interfaces named with the Service suffix. */
     @Test
     void serviceContractsMustBeInterfacesNamedService() {
-        CoreArchitectureRules.serviceContractsMustBePublicInterfacesNamedService().check(MAIN_CLASSES);
+        CoreArchitectureRules.serviceContractsMustBePublicInterfacesNamedService()
+                .check(MAIN_CLASSES);
     }
 
     /** Prevents contract models from using the Dto suffix. */
