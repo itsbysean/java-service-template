@@ -1,15 +1,24 @@
 package architecture;
 
-import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.lang.ArchRule;
-
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.lang.ArchRule;
 
 /** Defines the architecture rules for remote service implementations. */
 final class ClientArchitectureRules {
+    private static final DescribedPredicate<JavaClass> IMPLEMENTATION =
+            DescribedPredicate.describe(
+                    "implementation or named role",
+                    type ->
+                            type.getSimpleName().endsWith("ServiceClient")
+                                    || type.isInterface()
+                                    || !type.getModifiers().contains(JavaModifier.ABSTRACT));
 
-    private ClientArchitectureRules() {
-    }
+    private ClientArchitectureRules() {}
 
     /** Requires direct client service implementations to use the ServiceClient suffix. */
     static ArchRule serviceClientsMustUseServiceClientSuffix() {
@@ -18,14 +27,7 @@ final class ClientArchitectureRules {
                 .resideInAnyPackage("..service.client..")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceClient")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
+                .and(IMPLEMENTATION)
                 .should()
                 .haveSimpleNameEndingWith("ServiceClient")
                 .allowEmptyShould(true);
@@ -38,14 +40,7 @@ final class ClientArchitectureRules {
                 .resideInAnyPackage("..service.client..")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceClient")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
+                .and(IMPLEMENTATION)
                 .should()
                 .notBeInterfaces()
                 .allowEmptyShould(true);
@@ -58,14 +53,7 @@ final class ClientArchitectureRules {
                 .resideInAnyPackage("..service.client..")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceClient")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
+                .and(IMPLEMENTATION)
                 .should(new ClientImplementationMatchesContract(contractClasses))
                 .allowEmptyShould(true);
     }

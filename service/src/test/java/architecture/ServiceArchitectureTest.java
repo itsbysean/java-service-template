@@ -6,13 +6,15 @@ import org.junit.jupiter.api.Test;
 /** Verifies service-layer dependency prohibitions and role naming conventions. */
 final class ServiceArchitectureTest {
 
-    private static final JavaClasses MAIN_CLASSES = ArchitectureTestSupport.importMainAndContractClasses();
-    private static final JavaClasses CONTRACT_CLASSES = ArchitectureTestSupport.importContractClasses();
+    private static final JavaClasses MAIN_CLASSES = ArchitectureTestSupport.importMainClasses();
+    private static final JavaClasses CONTRACT_CLASSES =
+            ArchitectureTestSupport.importContractClasses();
 
     /** Prevents endpoints from depending on service implementations. */
     @Test
     void endpointsMustNotDependOnServiceImplementations() {
-        ServiceArchitectureRules.endpointsMustNotDependOnServiceImplementations().check(MAIN_CLASSES);
+        ServiceArchitectureRules.endpointsMustNotDependOnServiceImplementations()
+                .check(MAIN_CLASSES);
     }
 
     /** Prevents endpoints from depending on repositories. */
@@ -36,7 +38,8 @@ final class ServiceArchitectureTest {
     /** Prevents repositories from depending on service implementations. */
     @Test
     void repositoriesMustNotDependOnServiceImplementations() {
-        ServiceArchitectureRules.repositoriesMustNotDependOnServiceImplementations().check(MAIN_CLASSES);
+        ServiceArchitectureRules.repositoriesMustNotDependOnServiceImplementations()
+                .check(MAIN_CLASSES);
     }
 
     /** Prevents mappers from depending on endpoints. */
@@ -48,7 +51,8 @@ final class ServiceArchitectureTest {
     /** Requires direct service implementations to use the ServiceImpl suffix. */
     @Test
     void serviceImplementationsMustUseServiceImplSuffix() {
-        ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix().check(MAIN_CLASSES);
+        ServiceArchitectureRules.serviceImplementationsMustUseServiceImplSuffix()
+                .check(MAIN_CLASSES);
     }
 
     /** Requires direct service implementation roles to be classes. */
@@ -60,7 +64,8 @@ final class ServiceArchitectureTest {
     /** Requires server implementations to match and implement their core service contracts. */
     @Test
     void serviceImplementationsMustMatchCoreContracts() {
-        ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(CONTRACT_CLASSES).check(MAIN_CLASSES);
+        ServiceArchitectureRules.serviceImplementationsMustMatchCoreContracts(CONTRACT_CLASSES)
+                .check(MAIN_CLASSES);
     }
 
     /** Requires direct persistence entities to use the Entity suffix. */

@@ -1,16 +1,25 @@
 package architecture;
 
-import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.lang.ArchRule;
-
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.lang.ArchRule;
+
 /** Defines the architecture rules for the server-side service module. */
 final class ServiceArchitectureRules {
+    private static final DescribedPredicate<JavaClass> IMPLEMENTATION =
+            DescribedPredicate.describe(
+                    "implementation or named role",
+                    type ->
+                            type.getSimpleName().endsWith("ServiceImpl")
+                                    || type.isInterface()
+                                    || !type.getModifiers().contains(JavaModifier.ABSTRACT));
 
-    private ServiceArchitectureRules() {
-    }
+    private ServiceArchitectureRules() {}
 
     /** Prevents endpoints from depending on service implementations. */
     static ArchRule endpointsMustNotDependOnServiceImplementations() {
@@ -85,14 +94,7 @@ final class ServiceArchitectureRules {
                 .resideInAnyPackage("..service.impl..")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceImpl")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
+                .and(IMPLEMENTATION)
                 .should()
                 .haveSimpleNameEndingWith("ServiceImpl")
                 .allowEmptyShould(true);
@@ -105,34 +107,21 @@ final class ServiceArchitectureRules {
                 .resideInAnyPackage("..service.impl..")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceImpl")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
+                .and(IMPLEMENTATION)
                 .should()
                 .notBeInterfaces()
                 .allowEmptyShould(true);
     }
 
     /** Requires server implementations to match and implement their core service contracts. */
-    static ArchRule serviceImplementationsMustMatchCoreContracts(final JavaClasses contractClasses) {
+    static ArchRule serviceImplementationsMustMatchCoreContracts(
+            final JavaClasses contractClasses) {
         return classes()
                 .that()
                 .resideInAnyPackage("..service.impl..")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceImpl")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
+                .and(IMPLEMENTATION)
                 .should(new ServiceImplementationMatchesContract(contractClasses))
                 .allowEmptyShould(true);
     }
@@ -144,14 +133,6 @@ final class ServiceArchitectureRules {
                 .resideInAnyPackage("..repository.entity")
                 .and()
                 .areTopLevelClasses()
-                .and(new com.tngtech.archunit.base.DescribedPredicate<com.tngtech.archunit.core.domain.JavaClass>("role implementation") {
-                    @Override
-                    public boolean test(com.tngtech.archunit.core.domain.JavaClass type) {
-                        return type.getSimpleName().endsWith("ServiceImpl")
-                                || type.isInterface()
-                                || !type.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.ABSTRACT);
-                    }
-                })
                 .should()
                 .haveSimpleNameEndingWith("Entity")
                 .allowEmptyShould(true);

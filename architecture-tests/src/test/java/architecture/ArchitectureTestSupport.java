@@ -2,7 +2,6 @@ package architecture;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -14,13 +13,23 @@ import java.util.regex.Pattern;
 final class ArchitectureTestSupport {
 
     private static final String MAIN_CLASSES_DIRS_PROPERTY = "architectureTest.mainClassesDirs";
+    private static final String CONTRACT_CLASSES_DIRS_PROPERTY =
+            "architectureTest.contractClassesDirs";
 
-    private ArchitectureTestSupport() {
-    }
+    private ArchitectureTestSupport() {}
 
     /** Imports only the production class directories supplied by the owning Gradle project. */
     static JavaClasses importMainClasses() {
-        return importDirectories(MAIN_CLASSES_DIRS_PROPERTY);
+        return importDirectories(MAIN_CLASSES_DIRS_PROPERTY)
+                .that(
+                        com.tngtech.archunit.base.DescribedPredicate.describe(
+                                "production types",
+                                type -> !type.getSimpleName().equals("package-info")));
+    }
+
+    /** Imports only the explicitly configured core contract output. */
+    static JavaClasses importContractClasses() {
+        return importDirectories(CONTRACT_CLASSES_DIRS_PROPERTY);
     }
 
     /** Imports only the explicitly supplied fixture packages. */
@@ -28,17 +37,24 @@ final class ArchitectureTestSupport {
         return new ClassFileImporter().importPackages(packageNames);
     }
 
+    /** Imports only the explicitly supplied fixture classes. */
+    static JavaClasses importFixtureClasses(final Class<?>... classes) {
+        return new ClassFileImporter().importClasses(classes);
+    }
+
     private static JavaClasses importDirectories(final String propertyName) {
+        return new ClassFileImporter().importPaths(directoriesFrom(propertyName));
+    }
+
+    private static List<Path> directoriesFrom(final String propertyName) {
         final String configuredDirectories = System.getProperty(propertyName);
         if (configuredDirectories == null || configuredDirectories.isBlank()) {
             throw new IllegalStateException("Missing " + propertyName + " system property");
         }
 
-        final List<Path> classDirectories = Arrays.stream(
-                        configuredDirectories.split(Pattern.quote(File.pathSeparator)))
+        return Arrays.stream(configuredDirectories.split(Pattern.quote(File.pathSeparator)))
                 .filter(directory -> !directory.isBlank())
                 .map(Paths::get)
                 .toList();
-        return new ClassFileImporter().importPaths(classDirectories);
     }
 }

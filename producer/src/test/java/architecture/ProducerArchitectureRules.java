@@ -1,14 +1,13 @@
 package architecture;
 
-import com.tngtech.archunit.lang.ArchRule;
-
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+
+import com.tngtech.archunit.lang.ArchRule;
 
 /** Defines the architecture rules for outbound asynchronous producers. */
 final class ProducerArchitectureRules {
 
-    private ProducerArchitectureRules() {
-    }
+    private ProducerArchitectureRules() {}
 
     /** Requires direct message producers to use the Producer suffix. */
     static ArchRule producersMustUseProducerSuffix() {

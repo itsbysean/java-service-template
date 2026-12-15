@@ -6,8 +6,9 @@ import org.junit.jupiter.api.Test;
 /** Verifies client role naming conventions. */
 final class ClientArchitectureTest {
 
-    private static final JavaClasses MAIN_CLASSES = ArchitectureTestSupport.importMainAndContractClasses();
-    private static final JavaClasses CONTRACT_CLASSES = ArchitectureTestSupport.importContractClasses();
+    private static final JavaClasses MAIN_CLASSES = ArchitectureTestSupport.importMainClasses();
+    private static final JavaClasses CONTRACT_CLASSES =
+            ArchitectureTestSupport.importContractClasses();
 
     /** Requires direct client service implementations to use the ServiceClient suffix. */
     @Test
@@ -24,6 +25,7 @@ final class ClientArchitectureTest {
     /** Requires client implementations to match and implement their core service contracts. */
     @Test
     void serviceClientsMustMatchCoreContracts() {
-        ClientArchitectureRules.serviceClientsMustMatchCoreContracts(CONTRACT_CLASSES).check(MAIN_CLASSES);
+        ClientArchitectureRules.serviceClientsMustMatchCoreContracts(CONTRACT_CLASSES)
+                .check(MAIN_CLASSES);
     }
 }
