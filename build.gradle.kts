@@ -6,8 +6,8 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 plugins {
     base
-    id("com.diffplug.spotless") version "8.8.0"
-    id("net.ltgt.errorprone") version "4.3.0" apply false
+    alias(libs.plugins.spotless)
+    alias(libs.plugins.errorprone) apply false
 }
 
 repositories { mavenCentral() }
@@ -15,13 +15,12 @@ repositories { mavenCentral() }
 spotless {
     java {
         target("*/src/**/*.java")
-        googleJavaFormat("1.28.0").aosp()
+        googleJavaFormat(libs.versions.googleJavaFormat.get()).aosp()
     }
 }
 
 val javaVersion = providers.gradleProperty("javaVersion").get().toInt()
-val archUnitVersion = providers.gradleProperty("archUnitVersion").get()
-val junitVersion = providers.gradleProperty("junitVersion").get()
+val catalog = libs
 
 subprojects {
     val module = this
@@ -30,11 +29,11 @@ subprojects {
         module.pluginManager.apply("checkstyle")
         module.pluginManager.apply("net.ltgt.errorprone")
         module.extensions.configure<CheckstyleExtension> {
-            toolVersion = "10.21.4"
+            toolVersion = catalog.versions.checkstyle.get()
         }
         module.tasks.withType<JavaCompile>().configureEach {
             options.errorprone {
-                isEnabled.set(this@configureEach.name == "compileJava")
+                enabled.set(this@configureEach.name == "compileJava")
                 error("NullAway")
                 option("NullAway:AnnotatedPackages", "dev.nexcraft")
                 option("NullAway:JSpecifyMode", "true")
@@ -51,13 +50,13 @@ subprojects {
         }
 
         module.dependencies {
-            add("compileOnlyApi", "org.jspecify:jspecify:1.0.0")
-            add("errorprone", "com.google.errorprone:error_prone_core:2.45.0")
-            add("errorprone", "com.uber.nullaway:nullaway:0.13.1")
-            add("testImplementation", platform("org.junit:junit-bom:$junitVersion"))
-            add("testImplementation", "org.junit.jupiter:junit-jupiter")
-            add("testImplementation", "com.tngtech.archunit:archunit-junit5:$archUnitVersion")
-            add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
+            add("compileOnlyApi", catalog.jspecify)
+            add("errorprone", catalog.errorprone)
+            add("errorprone", catalog.nullaway)
+            add("testImplementation", platform(catalog.junit.bom))
+            add("testImplementation", catalog.junit.jupiter)
+            add("testImplementation", catalog.archunit)
+            add("testRuntimeOnly", catalog.junit.launcher)
         }
 
         val mainClassesDirs = module.extensions
@@ -95,7 +94,7 @@ subprojects {
     }
 }
 
-val checkModuleDependencies by tasks.registering {
+val checkModuleDependencies = tasks.register("checkModuleDependencies") {
     doLast {
         subprojects.forEach { module ->
             val actual = module.configurations.getByName("compileClasspath")

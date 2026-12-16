@@ -85,7 +85,7 @@ The root `checkModuleDependencies` task checks direct production project depende
 
 ## Architecture Conventions
 
-Architecture tests use ArchUnit and JUnit 5. They import each module's compiled production output; service and client tests additionally import the explicitly configured `core` output so contract relationships can be checked. Empty production modules remain valid and future package roots can be replaced without changing the rules.
+Architecture tests use ArchUnit and JUnit 6. Each module checks its own compiled production output. Service and client tests load `core` separately to verify contract relationships. Dependency and plugin versions are defined in `gradle/libs.versions.toml`.
 
 The tests enforce these conventions, including role subpackages:
 
